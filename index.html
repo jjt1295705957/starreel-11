@@ -8,7 +8,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
-
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>별빛 릴 RPG 3D</title>
@@ -3890,7 +3889,7 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
         const shardsGain = 4 + Math.floor(state.wave / 5);
         DROP.shard(enemy, shardsGain);
         showToast(`보스 처치! +${goldGain}G, 파편 +${shardsGain}`, 'text-amber-300');
-        try { STORY.onBossDown(enemy); } catch (e) {}
+        try { if (!enemy.zone) STORY.onBossDown(enemy); } catch (e) {}
       } else if (Math.random() < 0.12) {
         DROP.shard(enemy, 1);
       }
@@ -4762,6 +4761,8 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
         d.diff = d.diff || 0; d.codex = d.codex || {}; d.bonds = d.bonds || {}; d.last = d.last || 0;
         d.daily = d.daily || { d: 0, on: false, kills: 0, boss: 0, claimed: false };
         d.run = d.run || { cards: {}, cardWave: 0, rr: 0 };
+        d.q = d.q || {}; d.q.tot = d.q.tot || { kills: 0, boss: 0, zoneWin: 0, lv: 1 }; d.q.claimed = d.q.claimed || {}; d.q.day = d.q.day || { d: 0, kills: 0, boss: 0, waves: 0, muts: 0, zone: 0 };
+        d.zone = d.zone || { d: 0, used: 0 };
         return d;
       }
       function save() { try { F.last = Date.now(); localStorage.setItem(KEY, JSON.stringify(F)); } catch (e) {} }
@@ -4850,6 +4851,7 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
       }
       /* ── 훅 ── */
       function onWave(w) {
+        if (F) { dayCheck(); if (w > 1) F.q.day.waves++; }
         if (w > 1 && (w - 1) % 5 === 0 && F.run.cardWave < w) queueCards(w);
       }
       function onSpawn(e) {
@@ -4895,6 +4897,8 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
             if ([50, 200, 1000].indexOf(now) >= 0) { try { showToast('📖 도감: ' + e.nk + ' ' + now + '마리 처치!', 'text-emerald-300'); } catch (er) {} recalc(); }
           }
           F.daily.kills++; if (e.isBoss) F.daily.boss++;
+          dayCheck(); F.q.day.kills++; F.q.tot.kills++; if (e.isBoss) { F.q.day.boss++; F.q.tot.boss++; } if (e.mut) F.q.day.muts++;
+          if (e.zone) zoneWin(e);
           let extra = (m.rw - 1) * (e.isBoss ? 140 : 12 + state.wave * 2);
           if (e.mut) { const mu = MUT[e.mut]; extra += (mu.rw - 1) * (12 + state.wave * 2); if (e.mut === 'gold') { try { DROP.shard(e, 2); } catch (er) {} } }
           if (extra > 1) DROP.gold(e, Math.round(extra));
@@ -4921,6 +4925,150 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
           }
         } catch (er) { inChain = false; noMut = false; }
       }
+      /* ── 전투력 · 퀘스트 · 보스존 ── */
+      const GN = ['일반', '고급', '희귀', '영웅', '전설', '신화'], SN = ['무기', '투구', '갑옷', '장갑', '신발', '반지'];
+      const fmt = n => Math.round(n).toLocaleString();
+      function cp() {
+        try {
+          const s = getPlayerStats(); let hs = 0;
+          (state.squad || []).forEach(id => { const h = getHeroStats(id); hs += h.atk * (h.aspd || 1); });
+          return Math.round(s.atk * s.aspd * (1 + s.crit * 0.8) * 1.2 + hs * 0.8 + s.maxHp * 0.3 + state.level * 15);
+        } catch (e) { return 0; }
+      }
+      function dayCheck() { const t = todayKey(); if (F.q.day.d !== t) { F.q.day = { d: t, kills: 0, boss: 0, waves: 0, muts: 0, zone: 0 }; Object.keys(F.q.claimed).forEach(k => { if (k.indexOf('d:') === 0) delete F.q.claimed[k]; }); } }
+      function addExp(n) {
+        state.exp += Math.round(n * (GEAR.expMult ? GEAR.expMult() : 1));
+        while (state.exp >= state.expMax) {
+          state.exp -= state.expMax; state.level++; state.sp += 2; state.expMax = Math.round(state.expMax * 1.26);
+          const nst = getPlayerStats(); state.player.maxHp = nst.maxHp; state.player.hp = nst.maxHp;
+          try { GameAudio.levelUp(); spawnShockwave(state.player.x, state.player.z, 5.2, 0xfbbf24); showToast('레벨 업! Lv.' + state.level + ' (SP +2)', 'text-amber-300'); } catch (e) {}
+        }
+      }
+      function giveRw(r) {
+        if (r.gold) state.gold += r.gold; if (r.shards) state.shards += r.shards; if (r.exp) addExp(r.exp);
+        (r.gear || []).forEach((g, i) => { try { const it = GEAR.give(g[0], g[1], true); if (it) setTimeout(() => { try { GEAR.popup(it, i); } catch (e) {} }, 300 + i * 700); } catch (e) {} });
+        try { showToast('🎁 보상을 받았습니다', 'text-amber-300'); } catch (e) {}
+      }
+      function rwText(r) {
+        const a = []; if (r.gold) a.push('💰 ' + fmt(r.gold)); if (r.shards) a.push('💎 ' + r.shards); if (r.exp) a.push('✨ 경험치 ' + fmt(r.exp));
+        (r.gear || []).forEach(g => a.push('🛡️ ' + GN[g[0]] + ' ' + (g[1] == null ? '장비' : SN[g[1]])));
+        return a.join(' · ');
+      }
+      const W = () => state.highWave || state.wave || 1;
+      const DQ = [
+        { id: 'k', t: '몬스터 처치', n: 100, key: 'kills', r: () => ({ gold: 800 + W() * 40, exp: 150 }) },
+        { id: 'b', t: '보스 처치', n: 3, key: 'boss', r: () => ({ gear: [[2, 0]], shards: 5 }) },
+        { id: 'w', t: '웨이브 돌파', n: 10, key: 'waves', r: () => ({ shards: 8, gold: 1500 }) },
+        { id: 'm', t: '변이 몬스터 처치', n: 10, key: 'muts', r: () => ({ shards: 10, gear: [[2, 2]] }) },
+        { id: 'z', t: '보스존 도전', n: 1, key: 'zone', r: () => ({ gear: [[3, null]], gold: 2000, exp: 400 }) }
+      ];
+      const AQ = [
+        { key: 'kills', t: '누적 처치', get: () => F.q.tot.kills, steps: [500, 2000, 10000, 50000], rw: [{ gold: 3000, exp: 500 }, { gold: 8000, shards: 15, gear: [[2, 0]] }, { gold: 25000, shards: 40, gear: [[3, 2]] }, { gold: 100000, shards: 120, gear: [[4, 0]] }] },
+        { key: 'boss', t: '누적 보스 처치', get: () => F.q.tot.boss, steps: [10, 50, 200, 1000], rw: [{ gold: 4000, shards: 10 }, { shards: 30, gear: [[2, 2]] }, { shards: 80, gear: [[3, 0]] }, { shards: 200, gear: [[4, 2]] }] },
+        { key: 'wave', t: '최고 웨이브', get: () => state.highWave || 1, steps: [10, 30, 60, 100, 120], rw: [{ gold: 3000, exp: 600 }, { gold: 12000, shards: 20, gear: [[2, 0]] }, { shards: 60, gear: [[3, 2]], exp: 3000 }, { shards: 120, gear: [[4, 0]] }, { shards: 300, gear: [[5, 0]] }] },
+        { key: 'zoneWin', t: '보스존 승리', get: () => F.q.tot.zoneWin, steps: [1, 5, 20, 50], rw: [{ shards: 15, gear: [[3, 0]] }, { shards: 40, gear: [[3, 2]] }, { shards: 100, gear: [[4, 0]] }, { shards: 250, gear: [[5, 2]] }] }
+      ];
+      const CPR = [[800, { gold: 3000, shards: 10 }], [1600, { gold: 8000, gear: [[2, 0]] }], [3000, { shards: 30, gear: [[3, 2]] }], [6000, { gold: 40000, gear: [[3, 0], [3, 4]] }], [12000, { shards: 80, gear: [[4, 0]] }], [25000, { shards: 150, gear: [[4, 2]] }], [50000, { shards: 300, gear: [[5, 0]] }]];
+      const LVR = [[5, { gold: 1500, shards: 5 }], [10, { gold: 4000, gear: [[1, 0]] }], [15, { shards: 10, gear: [[1, 2]] }], [20, { gold: 10000, gear: [[2, 0]] }], [30, { shards: 30, gear: [[3, 2]] }], [40, { shards: 60, gear: [[3, 0]] }], [50, { shards: 120, gear: [[4, 2]] }]];
+      function qDone(a) { return a.get ? 0 : 0; }
+      function claimable() {
+        if (!F) return 0; let n = 0; dayCheck();
+        DQ.forEach(q => { if (F.q.day[q.key] >= q.n && !F.q.claimed['d:' + q.id]) n++; });
+        AQ.forEach(g => g.steps.forEach((st, i) => { if (g.get() >= st && !F.q.claimed['a:' + g.key + ':' + i]) n++; }));
+        const c = cp(); CPR.forEach((x, i) => { if (c >= x[0] && !F.q.claimed['cp:' + i]) n++; });
+        LVR.forEach((x, i) => { if (state.level >= x[0] && !F.q.claimed['lv:' + i]) n++; });
+        return n;
+      }
+      function claimQ(kind, id) {
+        dayCheck(); let r = null, key = null;
+        if (kind === 'd') { const q = DQ.find(x => x.id === id); if (q && F.q.day[q.key] >= q.n) { key = 'd:' + id; r = q.r(); } }
+        else if (kind === 'a') { const p = id.split(':'), g = AQ.find(x => x.key === p[0]), i = +p[1]; if (g && g.get() >= g.steps[i]) { key = 'a:' + id; r = g.rw[i]; } }
+        else if (kind === 'cp') { const x = CPR[+id]; if (x && cp() >= x[0]) { key = 'cp:' + id; r = x[1]; } }
+        else if (kind === 'lv') { const x = LVR[+id]; if (x && state.level >= x[0]) { key = 'lv:' + id; r = x[1]; } }
+        if (!r || F.q.claimed[key]) return; F.q.claimed[key] = 1; giveRw(r); save(); render();
+      }
+      function qRow(title, cur, max, r, done, claimed, onclick) {
+        const pct = Math.min(100, Math.round(cur / max * 100));
+        return '<div class="ft-sec"><b>' + title + '</b> <span class="ft-tg">' + fmt(Math.min(cur, max)) + ' / ' + fmt(max) + '</span>' +
+          '<div style="height:6px;background:#1e293b;border-radius:4px;margin:5px 0"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#22d3ee,#fbbf24);border-radius:4px"></div></div>' +
+          '<span class="ft-tg">' + rwText(r) + '</span>' +
+          '<button class="ft-b ft-go" ' + (done && !claimed ? '' : 'disabled style="opacity:.45"') + ' onclick="' + onclick + '">' + (claimed ? '수령 완료' : done ? '🎁 보상 받기' : '진행 중') + '</button></div>';
+      }
+      function renderQuest() {
+        dayCheck(); let h = '<div class="ft-sec"><b>📅 일일 퀘스트</b><span class="ft-tg"> · 매일 0시에 초기화</span></div>';
+        DQ.forEach(q => { const c = F.q.day[q.key], cl = !!F.q.claimed['d:' + q.id]; h += qRow(q.t, c, q.n, q.r(), c >= q.n, cl, "FEAT.claimQ('d','" + q.id + "')"); });
+        h += '<div class="ft-sec"><b>🏆 업적 퀘스트</b><span class="ft-tg"> · 한 번만 받을 수 있습니다</span></div>';
+        AQ.forEach(g => {
+          let i = g.steps.findIndex((st, k) => !F.q.claimed['a:' + g.key + ':' + k]); if (i < 0) { h += '<div class="ft-sec">✅ <b>' + g.t + '</b> 모두 달성</div>'; return; }
+          h += qRow(g.t + ' (' + (i + 1) + '/' + g.steps.length + ')', g.get(), g.steps[i], g.rw[i], g.get() >= g.steps[i], false, "FEAT.claimQ('a','" + g.key + ':' + i + "')");
+        });
+        return h;
+      }
+      function renderCP() {
+        const c = cp(); let h = '<div class="ft-sec" style="text-align:center"><div class="ft-tg">현재 전투력</div><div style="font-size:30px;font-weight:900;color:#fde68a">⚔️ ' + fmt(c) + '</div><div class="ft-tg">레벨 ' + state.level + ' · 장비·영웅·카드·공명이 모두 반영됩니다</div></div>';
+        h += '<div class="ft-sec"><b>전투력 달성 보상</b></div>';
+        CPR.forEach((x, i) => { h += qRow('전투력 ' + fmt(x[0]), c, x[0], x[1], c >= x[0], !!F.q.claimed['cp:' + i], "FEAT.claimQ('cp','" + i + "')"); });
+        h += '<div class="ft-sec"><b>레벨 달성 보상</b></div>';
+        LVR.forEach((x, i) => { h += qRow('레벨 ' + x[0], state.level, x[0], x[1], state.level >= x[0], !!F.q.claimed['lv:' + i], "FEAT.claimQ('lv','" + i + "')"); });
+        return h;
+      }
+      /* 보스존 */
+      const ZREQ = [5, 15, 30, 50, 80], ZN = ['입문', '숙련', '정예', '지옥', '심연'];
+      const ZG = [[0, 70, 28, 2], [0, 50, 42, 8], [0, 0, 60, 35, 5], [0, 0, 40, 50, 10], [0, 0, 0, 75, 25]];
+      let zone = null, zstash = 0, zui = null;
+      function zLeft() { const z = F.zone, t = todayKey(); if (z.d !== t) { z.d = t; z.used = 0; } return Math.max(0, 3 - z.used); }
+      function zGrade(t) { const w = ZG[t]; const tot = w.reduce((a, b) => a + b, 0); let r = Math.random() * tot; for (let g = 0; g < w.length; g++) { r -= w[g]; if (r <= 0) { return w[g] ? (t < 2 ? g + 2 : g + 2) : 2; } } return 3; }
+      function zGrade2(t) { const rows = [[[2, 70], [3, 28], [4, 2]], [[2, 50], [3, 42], [4, 8]], [[3, 60], [4, 35], [5, 5]], [[3, 40], [4, 50], [5, 10]], [[4, 75], [5, 25]]][t]; let r = Math.random() * 100; for (const x of rows) { r -= x[1]; if (r <= 0) return x[0]; } return rows[0][0]; }
+      function renderZone() {
+        const left = zLeft();
+        let h = '<div class="ft-sec"><b>🏆 보스존</b><br>제한시간 안에 단독 보스를 쓰러뜨리면 희귀 장비를 확실히 얻습니다. 하루 3회 무료, 이후에는 💎 10이 듭니다.<br><span class="ft-tg">오늘 남은 무료 입장: ' + left + ' / 3 · 입장하면 현재 웨이브가 잠시 멈췄다가 끝나면 이어집니다.</span></div>';
+        for (let t = 0; t < 5; t++) {
+          const ok = (state.highWave || 1) >= ZREQ[t], rows = [[[2, 70], [3, 28], [4, 2]], [[2, 50], [3, 42], [4, 8]], [[3, 60], [4, 35], [5, 5]], [[3, 40], [4, 50], [5, 10]], [[4, 75], [5, 25]]][t];
+          h += '<button class="ft-b' + (ok ? '' : ' lock') + '" onclick="FEAT.enterZone(' + t + ')">' + ['🥉', '🥈', '🥇', '🔥', '💀'][t] + ' ' + ZN[t] + ' (' + (90 + t * 10) + '초)<div class="ft-tg">' + (ok ? '장비 ' + (t >= 2 ? 3 : 2) + '개 · ' + rows.map(x => GN[x[0]] + ' ' + x[1] + '%').join(' / ') : '🔒 ' + ZREQ[t] + '웨이브 도달 시 입장') + '</div></button>';
+        }
+        return h;
+      }
+      function zoneUI() {
+        if (zui) return zui; zui = document.createElement('div'); zui.id = 'zone-timer';
+        zui.style.cssText = 'position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:60;display:none;padding:6px 14px;border-radius:14px;background:rgba(15,23,42,.88);border:1px solid #fbbf24;color:#fde68a;font-weight:900;font-size:14px;pointer-events:none';
+        document.body.appendChild(zui); return zui;
+      }
+      function enterZone(t) {
+        if (zone || cardOpen || state.gameOver) return;
+        if ((state.highWave || 1) < ZREQ[t]) { try { showToast('🔒 ' + ZREQ[t] + '웨이브 도달이 필요합니다', 'text-rose-400'); } catch (e) {} return; }
+        if (zLeft() > 0) F.zone.used++; else { if (state.shards < 10) { try { showToast('💎 파편이 부족합니다', 'text-rose-400'); } catch (e) {} return; } state.shards -= 10; }
+        dayCheck(); F.q.day.zone++;
+        close();
+        zstash = state.enemiesToSpawn; state.enemiesToSpawn = 0;
+        state.enemies.forEach(e => { if (e.hp > 0) { e.hp = 0; try { scene.remove(e.mesh); } catch (x) {} } }); state.enemies = [];
+        spawnEnemy(true); const b = state.enemies[state.enemies.length - 1];
+        b.zone = true; b.zt = t; b.hp = b.maxHp = Math.round(b.maxHp * (1.2 + 0.7 * t)); b.atk = Math.round(b.atk * (1 + 0.1 * t));
+        b.shBase = '🏆 ' + b.shBase; b.name = '🏆 ' + b.name;
+        try { state.player.hp = state.player.maxHp; } catch (e) {}
+        zone = { t, left: 90 + t * 10, boss: b }; zoneUI().style.display = 'block'; save();
+        try { showToast('🏆 보스존 ' + ZN[t] + ' 입장!', 'text-amber-300'); } catch (e) {}
+      }
+      function zoneEnd() { zone = null; if (zui) zui.style.display = 'none'; if (!state.enemiesToSpawn) state.enemiesToSpawn = zstash; zstash = 0; }
+      function zoneWin(e) {
+        const t = e.zt || 0, n = t >= 2 ? 3 : 2, gear = [];
+        for (let i = 0; i < n; i++) gear.push([zGrade2(t), i === 0 ? (Math.random() < 0.5 ? 0 : 2) : null]);
+        F.q.tot.zoneWin++;
+        giveRw({ gold: Math.round((3000 + (state.wave || 1) * 100) * (1 + t)), shards: 10 + t * 8, exp: 300 * (1 + t), gear });
+        try { showToast('🏆 보스존 클리어!', 'text-amber-300'); } catch (er) {}
+        zoneEnd(); save();
+      }
+      function zoneTick() {
+        if (!zone) return;
+        if (state.gameOver) { zoneEnd(); return; }
+        if (!state.paused) zone.left -= 0.25;
+        if (zui) zui.textContent = '🏆 보스존 ' + ZN[zone.t] + ' · ' + Math.max(0, Math.ceil(zone.left)) + '초';
+        if (zone.boss.hp <= 0) return;
+        if (zone.left <= 0) {
+          zone.boss.hp = 0; try { scene.remove(zone.boss.mesh); } catch (e) {}
+          try { showToast('⏱️ 시간 초과! 보스존 실패', 'text-rose-400'); } catch (e) {}
+          zoneEnd();
+        }
+      }
       /* ── UI ── */
       function css() {
         const st = document.createElement('style');
@@ -4946,8 +5094,10 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
         const i = document.createElement('div'); i.id = 'feat-idle'; document.body.appendChild(i);
         ui = { layer: l, cards: c, idle: i };
         const b = document.getElementById('btn-open-feat'); if (b) b.addEventListener('click', openPanel);
+        const hud = document.getElementById('hud-top');
+        if (hud) { const c = document.createElement('div'); c.id = 'cp-badge'; c.style.cssText = 'align-self:flex-start;padding:2px 10px;border-radius:12px;background:rgba(15,23,42,.8);border:1px solid #fbbf24;color:#fde68a;font-weight:900;font-size:12px;pointer-events:auto'; c.textContent = '⚔️ 전투력 0'; c.addEventListener('click', () => { tab = 7; openPanel(); }); hud.appendChild(c); }
       }
-      const TABS = ['난이도', '카드', '전열', '도감', '도전'];
+      const TABS = ['난이도', '카드', '전열', '도감', '도전', '퀘스트', '보스존', '전투력'];
       function render() {
         let h = '<div id="feat-box"><button class="ft-x" onclick="FEAT.close()">닫기 ✕</button><div class="ft-h">🎴 강화 · 도전</div><div class="ft-tabs">';
         TABS.forEach((t, i) => { h += '<button class="ft-tab' + (i === tab ? ' on' : '') + '" onclick="FEAT.tab(' + i + ')">' + t + '</button>'; });
@@ -4975,6 +5125,9 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
             h += '<div class="ft-cx"><span>' + (el && EL[el] ? EL[el][0] : '') + ' ' + n + '<span class="ft-tg">' + wk + '</span></span><span>' + '★'.repeat(s) + '☆'.repeat(3 - s) + ' <span class="ft-tg">' + k + '</span></span></div>';
           });
           h += '</div>';
+        } else if (tab === 5) { h += renderQuest();
+        } else if (tab === 6) { h += renderZone();
+        } else if (tab === 7) { h += renderCP();
         } else {
           const dl = dailyRule(), dd = F.daily, ok = dd.kills >= 250 && dd.boss >= 2;
           h += '<div class="ft-sec"><b>📅 오늘의 규칙: ' + dl.n + '</b><br>' + dl.d + '<button class="ft-b' + (dd.on ? ' on' : '') + '" onclick="FEAT.toggleDaily()">' + (dd.on ? '✅ 적용 중 (누르면 해제)' : '적용하기 (보상 ×1.5)') + '</button></div>';
@@ -5020,12 +5173,14 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
             } catch (e) {}
           }, 1000);
           setInterval(() => { try { if (state.started && !state.gameOver) save(); } catch (e) {} }, 20000);
+          setInterval(zoneTick, 250);
+          setInterval(() => { try { const c = document.getElementById('cp-badge'); if (c) c.textContent = '⚔️ 전투력 ' + fmt(cp()); F.q.tot.lv = Math.max(F.q.tot.lv, state.level); const b = document.getElementById('btn-open-feat'); if (b && b.children[1]) { const n = claimable(); b.children[1].textContent = n ? '강화 ●' : '강화'; } } catch (e) {} }, 1000);
           window.addEventListener('pagehide', () => { try { save(); } catch (e) {} });
         } catch (e) { console.error('FEAT.begin', e); }
       }
       return {
         begin, onWave, onSpawn, hitMul, onKill, pick, reroll, close, tab(i) { tab = i; render(); },
-        setDiff(i) { if (!diffOK(i)) return; F.diff = i; save(); render(); }, toggleDaily, claimDaily, claimIdle,
+        claimQ, enterZone, cp, setDiff(i) { if (!diffOK(i)) return; F.diff = i; save(); render(); }, toggleDaily, claimDaily, claimIdle,
         stat() { return ST || { atk: 1, hp: 1, aspd: 1, crit: 0, gold: 1 }; },
         _dbg() { return { F, ST }; }
       };
