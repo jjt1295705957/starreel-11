@@ -5330,7 +5330,7 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
 @keyframes fx2lines{to{background-position:68px 0}}
 @keyframes fx2img{0%{transform:translateX(-120%) scale(1.1)}20%{transform:translateX(0) scale(1)}100%{transform:translateX(14%) scale(1.06)}}
 @keyframes fx2txt{0%{opacity:0;transform:translateY(-50%) translateX(40%) scale(1.5)}18%{opacity:1;transform:translateY(-50%) translateX(0) scale(1)}100%{opacity:0;transform:translateY(-50%) translateX(-6%) scale(1.04)}}
-.fx2-bn{position:absolute;left:50%;top:17%;transform:translateX(-50%);font-weight:900;font-size:15px;color:#fff;padding:3px 14px;border-radius:999px;background:linear-gradient(90deg,rgba(0,0,0,0),var(--c,rgba(56,189,248,.6)),rgba(0,0,0,0));text-shadow:0 0 8px var(--c2,#38bdf8),0 1px 0 #000;white-space:nowrap;animation:fx2bn .85s ease-out forwards}
+.fx2-bn{position:absolute;left:50%;top:33%;transform:translateX(-50%);font-weight:900;font-size:15px;color:#fff;padding:3px 14px;border-radius:999px;background:linear-gradient(90deg,rgba(0,0,0,0),var(--c,rgba(56,189,248,.6)),rgba(0,0,0,0));text-shadow:0 0 8px var(--c2,#38bdf8),0 1px 0 #000;white-space:nowrap;animation:fx2bn .85s ease-out forwards}
 @keyframes fx2bn{0%{opacity:0;transform:translateX(-50%) translateY(8px) scale(.8)}15%{opacity:1;transform:translateX(-50%) scale(1.08)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-10px)}}
 #fx2-combo{position:fixed;right:10px;top:30%;z-index:44;pointer-events:none;text-align:right;font-weight:900;color:#fff;opacity:0;transition:opacity .25s;text-shadow:0 0 8px #f59e0b,0 2px 0 rgba(0,0,0,.7)}
 #fx2-combo .n{font-size:34px;line-height:1;font-style:italic;display:inline-block}
@@ -5384,8 +5384,8 @@ body.fx2-calm .fx2-cut-lines{display:none}
 #fx2-set .msg{font-size:11px;color:#86efac;min-height:16px;margin-top:4px}
 #fx2-set .msg.err{color:#fda4af}
 #fx2-set .sm{font-size:11px;color:#94a3b8}
-#fx2-row{display:flex;gap:6px;align-items:center}
-#fx2-row button{font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(15,23,42,.8);border:1px solid rgba(148,163,184,.45);color:#e2e8f0;white-space:nowrap}
+#fx2-row{display:flex;gap:6px;align-items:center;pointer-events:auto;position:relative;z-index:3}
+#fx2-row button{pointer-events:auto;touch-action:manipulation;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(15,23,42,.8);border:1px solid rgba(148,163,184,.45);color:#e2e8f0;white-space:nowrap}
 #fx2-row button:active{transform:scale(.95)}
 `;
       document.head.appendChild(css);
