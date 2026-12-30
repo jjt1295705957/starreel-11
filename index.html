@@ -1577,7 +1577,7 @@
         addDamageFloat(p.x, 4.2, p.z, T.ic + ' 궁극기 — ' + T.n + '!', true, '#fde047');
         showToast(T.ic + ' ' + T.n + '!', 'text-amber-300');
         try { FX2.ult(T); } catch (e) {}
-        const f = fl(T.col); f.style.transition = 'none'; f.style.opacity = 0.85; requestAnimationFrame(() => { f.style.transition = 'opacity .9s ease-out'; f.style.opacity = 0; });
+        const f = fl(T.col); f.style.transition = 'none'; f.style.opacity = 0.85 * (window.FX2 ? FX2.flashK() : 1); requestAnimationFrame(() => { f.style.transition = 'opacity .9s ease-out'; f.style.opacity = 0; });
         T.fn(p, st);
         return true;
       }
@@ -3859,6 +3859,7 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
       rawDmg *= _em * FX3.mult(_se) * GEAR.elemMult(_se) * EXPL.dmg(_se);
       rawDmg *= REACT.hit(enemy, _se, rawDmg);
       try { rawDmg *= FEAT.hitMul(enemy, _se, rawDmg); } catch (e) {}
+      try { rawDmg *= FX2.comboMul(); } catch (e) {}
       if (_em > 1 && performance.now() - (enemy.weakAt || 0) > 600) { enemy.weakAt = performance.now(); addDamageFloat(enemy.x, 2.7, enemy.z, '약점!', false, '#4ade80'); }
       enemy.hp -= rawDmg;
       enemy.flash = 0.11;
@@ -5299,6 +5300,12 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
       try { const v = localStorage.getItem(KEY); if (v != null && v !== '') lvl = Math.max(0, Math.min(3, +v || 0)); } catch (e) {}
       try { const v = localStorage.getItem(KEY + '_bgm'); if (v != null) bgmOn = v === '1'; } catch (e) {}
       const LN = ['끔', '낮음', '보통', '최대'];
+      const SKEY = KEY + '_set'; let ST = { bv: 80, sv: 80, calm: 0, bk: 0 };
+      try { Object.assign(ST, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) {}
+      const saveST = () => { try { localStorage.setItem(SKEY, JSON.stringify(ST)); } catch (e) {} };
+      const bvK = () => Math.max(0, ST.bv) / 80, svK = () => Math.max(0, ST.sv) / 80;
+      const applyCalm = () => { try { document.body.classList.toggle('fx2-calm', !!ST.calm); } catch (e) {} };
+      const GK = /^(starreel_rpg_3d_v1|starreel_story_v1|starreel_feat_v1|sr3d_.*|starreel_fx2.*)$/;
       const px = () => { try { return PX.lvl; } catch (e) { return 0; } };
       // 수량 배율 (강도 × 기기 성능 자동 보정)
       const Q = () => [0, 0.45, 1, 1.6][lvl] * (px() >= 2 ? 0.45 : px() === 1 ? 0.7 : 1);
@@ -5355,6 +5362,28 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
 @keyframes fx2bar{0%{transform:scaleY(0)}12%{transform:scaleY(1)}85%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
 @keyframes fx2btx{0%{opacity:0;transform:scale(2.2)}16%{opacity:1;transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:scale(1.06)}}
 @keyframes fx2blk{0%{opacity:1}100%{opacity:.25}}
+body.fx2-calm .fx2-sum .flash{animation-name:fx2flashc}
+body.fx2-calm .fx2-sum .beam{filter:none;animation-name:fx2beamc}
+body.fx2-calm .fx2-boss .vg{animation:none;opacity:.55}
+body.fx2-calm .fx2-boss .tx small{animation:none}
+body.fx2-calm .fx2-cut-lines{display:none}
+@keyframes fx2flashc{0%{opacity:0}15%{opacity:.3}100%{opacity:0}}
+@keyframes fx2beamc{0%{opacity:0}20%{opacity:.5}100%{opacity:0}}
+#fx2-combo .d{font-size:10px;font-weight:800;color:#fcd34d;margin-top:2px;min-height:12px}
+#fx2-set{position:fixed;inset:0;z-index:9500;background:rgba(2,6,23,.82);display:flex;align-items:center;justify-content:center;padding:12px}
+#fx2-set .card{width:100%;max-width:380px;max-height:92vh;overflow:auto;background:#0f172a;border:1px solid rgba(148,163,184,.45);border-radius:16px;padding:14px;color:#e2e8f0;font-size:13px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#fx2-set h3{font-size:16px;font-weight:900;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+#fx2-set h4{font-size:12px;font-weight:900;color:#fcd34d;margin:12px 0 5px}
+#fx2-set .seg{display:flex;gap:4px}
+#fx2-set button,#fx2-set .btn{font-size:12px;font-weight:800;padding:6px 10px;border-radius:9px;background:#1e293b;border:1px solid rgba(148,163,184,.4);color:#e2e8f0}
+#fx2-set button.on{background:#7c3aed;border-color:#c4b5fd;color:#fff}
+#fx2-set .row{display:flex;align-items:center;gap:8px;margin:5px 0}
+#fx2-set .row label{flex:0 0 74px}
+#fx2-set input[type=range]{flex:1}
+#fx2-set textarea{width:100%;height:70px;background:#020617;color:#e2e8f0;border:1px solid rgba(148,163,184,.4);border-radius:8px;font-size:10px;padding:6px;word-break:break-all}
+#fx2-set .msg{font-size:11px;color:#86efac;min-height:16px;margin-top:4px}
+#fx2-set .msg.err{color:#fda4af}
+#fx2-set .sm{font-size:11px;color:#94a3b8}
 #fx2-row{display:flex;gap:6px;align-items:center}
 #fx2-row button{font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(15,23,42,.8);border:1px solid rgba(148,163,184,.45);color:#e2e8f0;white-space:nowrap}
 #fx2-row button:active{transform:scale(.95)}
@@ -5443,26 +5472,50 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
       const ec = e => { try { return ECOL[e.el] || 0xf43f5e; } catch (x) { return 0xf43f5e; } };
 
       /* ---------- 전투: 타격 / 처치 / 콤보 ---------- */
-      let cmb = 0, cmbT = 0, cmbEl = null, cmbMax = 0, flares = 0, flareT = 0;
+      let cmb = 0, cmbT = 0, cmbEl = null, cmbMax = 0, flares = 0, flareT = 0, kb = 0, cmbDirty = false;
       function comboEl() {
         if (cmbEl) return cmbEl;
         cmbEl = document.createElement('div'); cmbEl.id = 'fx2-combo';
-        cmbEl.innerHTML = '<div><span class="n">0</span></div><div class="l">COMBO</div><div class="bar"></div>';
+        cmbEl.innerHTML = '<div><span class="n">0</span></div><div class="l">COMBO</div><div class="bar"></div><div class="d"></div>';
         document.body.appendChild(cmbEl); return cmbEl;
       }
       const MILE = [10, 25, 50, 100, 200, 400];
+      const RWD = {
+        25: { buff: 6, t: '공격 버프 6초' },
+        50: { buff: 8, heal: 0.1, t: '공격 버프 8초 + 체력 10% 회복' },
+        100: { buff: 10, ult: 30, gold: 1, t: '버프 10초 + 궁극기 게이지 +30 + 골드' },
+        200: { buff: 12, shards: 2, gold: 2, t: '버프 12초 + 💎 2 + 골드' },
+        400: { buff: 15, shards: 5, gold: 4, ult: 100, t: '버프 15초 + 💎 5 + 궁극기 충전' }
+      };
+      function comboReward(n) {
+        const r = RWD[n]; if (!r) return;
+        try {
+          if (r.buff) state.buffT = Math.max(state.buffT || 0, r.buff);
+          if (r.heal) healPlayer(state.player.maxHp * r.heal);
+          if (r.ult) state.ult = Math.min(100, (state.ult || 0) + r.ult);
+          if (r.gold) state.gold += Math.round((60 + state.wave * 25) * r.gold);
+          if (r.shards) state.shards += r.shards;
+          showToast('🔥 ' + n + '콤보 보상! ' + r.t, 'text-orange-300');
+        } catch (e) {}
+      }
+      const comboMul = () => 1 + Math.min(0.15, cmb * 0.0015);
       function comboAdd() {
-        cmb++; cmbT = 3.2; cmbMax = Math.max(cmbMax, cmb);
+        cmb++; cmbT = 3.2; cmbMax = Math.max(cmbMax, cmb); cmbDirty = true;
+        if (RWD[cmb]) comboReward(cmb);
         if (lvl < 1) return;
-        const el = comboEl(); el.style.opacity = 1;
-        const n = el.querySelector('.n'); n.textContent = cmb;
-        const col = cmb >= 100 ? '#f472b6' : cmb >= 50 ? '#fb923c' : cmb >= 25 ? '#fde047' : '#fff';
-        n.style.color = col; n.style.fontSize = Math.min(54, 34 + Math.floor(cmb / 8)) + 'px';
-        el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
         if (MILE.indexOf(cmb) >= 0) {
           const p = state.player; try { addDamageFloat(p.x, 4.6, p.z, '🔥 ' + cmb + ' COMBO!', true, '#fb923c'); } catch (e) {}
           spawnShockwaveSafe(p.x, p.z, 6 + cmb / 25, 0xfb923c); burst(p.x, 1.2, p.z, 0xfde047, 16, 7, 0.5, 0.7, 2); chime(cmb);
         }
+      }
+      function comboDraw() {
+        cmbDirty = false;
+        const el = comboEl(); el.style.opacity = 1;
+        const n = el.querySelector('.n'); n.textContent = cmb;
+        const col = cmb >= 100 ? '#f472b6' : cmb >= 50 ? '#fb923c' : cmb >= 25 ? '#fde047' : '#fff';
+        n.style.color = col; n.style.fontSize = Math.min(54, 34 + Math.floor(cmb / 8)) + 'px';
+        const pc = Math.round((comboMul() - 1) * 100); const d = el.querySelector('.d'); if (d) d.textContent = pc > 0 ? '피해 +' + pc + '%' : '';
+        el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
       }
       function spawnShockwaveSafe(x, z, r, c) { try { if (lvl >= 1) spawnShockwave(x, z, r, c); } catch (e) {} }
       function onHit(e, dmg, crit) {
@@ -5481,6 +5534,7 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
       function onKill(e) {
         comboAdd();
         if (lvl < 1) return;
+        if (!e.isBoss && ++kb > Math.max(4, Math.round(10 * Q()))) return; // 프레임당 연출 예산
         const c = ec(e), p = state.player;
         if (e.isBoss) {
           const bs = e.bs || 1;
@@ -5497,7 +5551,7 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
         }
       }
       function fxFlash(col, sec) {
-        if (lvl < 1) return;
+        if (lvl < 1 || ST.calm) return;
         const e = addEl(layer(), `<div style="position:absolute;inset:0;background:radial-gradient(circle,${col},rgba(0,0,0,0) 70%);opacity:1;transition:opacity ${sec}s ease-out"></div>`, sec * 1000 + 100);
         requestAnimationFrame(() => requestAnimationFrame(() => { e.style.opacity = 0; }));
       }
@@ -5649,11 +5703,11 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
       let noiseBuf = null;
       function noise(ctx) { if (noiseBuf) return noiseBuf; const b = ctx.createBuffer(1, ctx.sampleRate * 1.0, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return (noiseBuf = b); }
       function whoosh(dur, f0) {
-        const c = AC(); if (!c || lvl < 1) return;
+        const c = AC(); if (!c || lvl < 1 || svK() <= 0) return;
         try {
           const s = c.createBufferSource(); s.buffer = noise(c); const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2; const g = c.createGain(); const t = c.currentTime;
           f.frequency.setValueAtTime(f0 * 0.4, t); f.frequency.exponentialRampToValueAtTime(f0 * 2.2, t + dur);
-          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.1, t + dur * 0.35); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.1 * svK()), t + dur * 0.35); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
           s.connect(f); f.connect(g); g.connect(c.destination); s.start(t); s.stop(t + dur + 0.05);
         } catch (e) {}
       }
@@ -5692,7 +5746,7 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
       function bgmPump() {
         if (!bgm) return; const c = bgm.c;
         const live = bgmOn && !GameAudio.muted && state.started && !state.gameOver && !state.paused && !document.hidden;
-        bgm.out.gain.setTargetAtTime(live ? 1 : 0, c.currentTime, 0.25);
+        bgm.out.gain.setTargetAtTime(live ? bvK() : 0, c.currentTime, 0.25);
         if (!live) { bgm.next = Math.max(bgm.next, c.currentTime + 0.05); return; }
         if (bgm.next < c.currentTime - 0.4) bgm.next = c.currentTime + 0.05;
         const boss = (state.enemies || []).some(e => e.isBoss && e.hp > 0);
@@ -5707,25 +5761,131 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
         }
       }
 
+      /* ---------- 효과음 볼륨 + 동시 발음 제한 ---------- */
+      (function () {
+        try {
+          const o = GameAudio.tone.bind(GameAudio); let win = [];
+          GameAudio.tone = function (f, e, d, t, v) {
+            if (ST.sv <= 0) return;
+            const n = performance.now(); win = win.filter(x => n - x < 70);
+            if (win.length >= 7) return; win.push(n);
+            return o(f, e, d, t, (v == null ? 0.08 : v) * svK());
+          };
+        } catch (e) {}
+      }());
+
+      /* ---------- 저장 백업 / 복원 ---------- */
+      function exportCode() {
+        const d = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (GK.test(k)) d[k] = localStorage.getItem(k); }
+        try { if (typeof saveGame === 'function' && state.started) saveGame(); const k2 = 'starreel_rpg_3d_v1'; if (localStorage.getItem(k2)) d[k2] = localStorage.getItem(k2); } catch (e) {}
+        const j = JSON.stringify({ v: 1, t: Date.now(), d });
+        return 'SR3D1:' + btoa(unescape(encodeURIComponent(j)));
+      }
+      function parseCode(code) {
+        code = String(code || '').replace(/\s+/g, '');
+        if (code.indexOf('SR3D1:') !== 0) throw new Error('백업 코드 형식이 아닙니다 (SR3D1: 로 시작해야 해요)');
+        let o; try { o = JSON.parse(decodeURIComponent(escape(atob(code.slice(6))))); } catch (e) { throw new Error('코드가 깨졌거나 일부만 복사되었어요'); }
+        if (!o || typeof o.d !== 'object') throw new Error('저장 데이터를 찾을 수 없어요');
+        const ks = Object.keys(o.d).filter(k => GK.test(k) && typeof o.d[k] === 'string');
+        if (ks.indexOf('starreel_rpg_3d_v1') < 0) throw new Error('게임 진행 데이터가 들어 있지 않아요');
+        return { o, ks };
+      }
+      function restoreCode(code) {
+        const r = parseCode(code);
+        const ow = Storage.prototype.setItem; // 복원 직후 자동저장이 덮어쓰지 못하게 막음
+        Storage.prototype.setItem = function (k, v) { if (GK.test(k)) return; return ow.apply(this, arguments); };
+        r.ks.forEach(k => { try { ow.call(localStorage, k, r.o.d[k]); } catch (e) {} });
+        setTimeout(() => location.reload(), 300);
+        return r;
+      }
+      const ago = t => { if (!t) return '없음'; const d = Math.floor((Date.now() - t) / 86400000); return d <= 0 ? '오늘' : d + '일 전'; };
+      function copyText(t, ta) {
+        const fb = () => { try { ta.value = t; ta.focus(); ta.select(); document.execCommand('copy'); return true; } catch (e) { return false; } };
+        if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(() => true, () => fb());
+        return Promise.resolve(fb());
+      }
+
+      /* ---------- 설정 창 ---------- */
+      let setEl = null, wasPaused = false;
+      function closeSet() {
+        if (!setEl) return; setEl.remove(); setEl = null;
+        if (!wasPaused) { try { state.manualPause = false; state.paused = !modalBackdrop.classList.contains('hidden'); const pb = document.getElementById('btn-pause'); if (pb) pb.textContent = '⏸'; } catch (e) {} }
+      }
+      function openSet() {
+        if (setEl) return;
+        wasPaused = !!state.paused;
+        if (!wasPaused) { try { state.manualPause = true; state.paused = true; const pb = document.getElementById('btn-pause'); if (pb) pb.textContent = '▶'; } catch (e) {} }
+        setEl = document.createElement('div'); setEl.id = 'fx2-set';
+        setEl.innerHTML = `<div class="card">
+<h3><span>⚙️ 설정</span><button id="s-x">✕ 닫기</button></h3>
+<h4>✨ 이펙트 강도</h4><div class="seg" id="s-lv"></div>
+<div class="row"><label>⚡ 번쩍임 줄이기</label><button id="s-calm"></button></div>
+<div class="sm">화면 전체가 밝아지는 번쩍임과 깜빡임을 약하게 합니다.</div>
+<h4>🔊 소리</h4>
+<div class="row"><label>🎵 배경음</label><button id="s-bgm"></button><input type="range" id="s-bv" min="0" max="100"></div>
+<div class="row"><label>🔔 효과음</label><span class="sm" id="s-svn" style="width:40px"></span><input type="range" id="s-sv" min="0" max="100"></div>
+<h4>💾 저장 백업</h4>
+<div class="sm" id="s-bk"></div>
+<div class="row"><button id="s-copy">코드 복사</button><button id="s-file">파일로 저장</button></div>
+<div class="sm" style="margin-top:6px">불러오기: 백업 코드를 아래에 붙여넣거나 파일을 선택하세요. <b style="color:#fda4af">지금 진행 데이터가 백업본으로 바뀝니다.</b></div>
+<textarea id="s-ta" placeholder="SR3D1:..."></textarea>
+<div class="row"><button id="s-load">불러오기(복원)</button><label class="btn" style="flex:0">파일 선택<input type="file" id="s-fi" accept=".txt,text/plain" style="display:none"></label></div>
+<div class="msg" id="s-msg"></div></div>`;
+        document.body.appendChild(setEl);
+        const $ = id => setEl.querySelector('#' + id), msg = (t, err) => { const m = $('s-msg'); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); };
+        const paint = () => {
+          $('s-lv').innerHTML = LN.map((n, i) => `<button data-i="${i}" class="${i === lvl ? 'on' : ''}">${n}</button>`).join('');
+          $('s-lv').querySelectorAll('button').forEach(b => b.onclick = () => { lvl = +b.dataset.i; try { localStorage.setItem(KEY, String(lvl)); } catch (e) {} refreshRow(); paint(); });
+          $('s-calm').textContent = ST.calm ? '켬' : '끔'; $('s-calm').className = ST.calm ? 'on' : '';
+          $('s-bgm').textContent = bgmOn ? '켬' : '끔'; $('s-bgm').className = bgmOn ? 'on' : '';
+          $('s-bv').value = ST.bv; $('s-sv').value = ST.sv; $('s-svn').textContent = ST.sv + '%';
+          $('s-bk').textContent = '마지막 백업: ' + ago(ST.bk) + (ST.bk && Date.now() - ST.bk > 14 * 86400000 ? ' (오래됨)' : '');
+        };
+        $('s-x').onclick = closeSet; setEl.addEventListener('click', e => { if (e.target === setEl) closeSet(); });
+        $('s-calm').onclick = () => { ST.calm = ST.calm ? 0 : 1; saveST(); applyCalm(); paint(); };
+        $('s-bgm').onclick = () => { bgmOn = !bgmOn; try { localStorage.setItem(KEY + '_bgm', bgmOn ? '1' : '0'); } catch (e) {} if (bgmOn) bgmStart(); refreshRow(); paint(); };
+        $('s-bv').oninput = e => { ST.bv = +e.target.value; saveST(); };
+        $('s-sv').oninput = e => { ST.sv = +e.target.value; $('s-svn').textContent = ST.sv + '%'; saveST(); };
+        $('s-sv').onchange = () => { try { GameAudio.click(); } catch (e) {} };
+        $('s-copy').onclick = () => { try { const c = exportCode(); copyText(c, $('s-ta')).then(ok => { ST.bk = Date.now(); saveST(); paint(); $('s-ta').value = c; msg(ok ? '✅ 복사되었습니다. 메모장이나 카톡 "나와의 채팅"에 붙여넣어 보관하세요.' : '아래 칸의 코드를 길게 눌러 직접 복사하세요.', !ok); }); } catch (e) { msg('백업 실패: ' + e.message, true); } };
+        $('s-file').onclick = () => { try { const c = exportCode(); const a = document.createElement('a'); const d = new Date(); a.href = URL.createObjectURL(new Blob([c], { type: 'text/plain' })); a.download = 'starreel-save-' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '.txt'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); ST.bk = Date.now(); saveST(); paint(); msg('✅ 파일로 저장했습니다 (다운로드 폴더 확인)'); } catch (e) { msg('백업 실패: ' + e.message, true); } };
+        $('s-fi').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { $('s-ta').value = String(r.result || '').trim(); msg('파일을 읽었습니다. [불러오기(복원)]를 눌러주세요.'); }; r.readAsText(f); };
+        $('s-load').onclick = () => {
+          try {
+            const r = parseCode($('s-ta').value); const when = r.o.t ? new Date(r.o.t).toLocaleString('ko-KR') : '알 수 없음';
+            if (!confirm('백업(' + when + ')으로 복원합니다.\n지금 진행 중인 데이터는 사라집니다. 계속할까요?')) return;
+            restoreCode($('s-ta').value); msg('✅ 복원 완료! 게임을 다시 불러옵니다…');
+          } catch (e) { msg('❌ ' + e.message, true); }
+        };
+        paint();
+      }
+
       /* ---------- UI (이펙트 강도 / BGM 버튼) ---------- */
+      let refreshRow = () => {};
       function ui() {
         const host = document.getElementById('hud-top'); if (!host || document.getElementById('fx2-row')) return;
         const row = document.createElement('div'); row.id = 'fx2-row';
-        row.innerHTML = '<button id="fx2-lv"></button><button id="fx2-bgm"></button>';
+        row.innerHTML = '<button id="fx2-lv"></button><button id="fx2-bgm"></button><button id="fx2-set-btn">⚙️ 설정</button>';
         host.appendChild(row);
-        const upd = () => { document.getElementById('fx2-lv').textContent = '✨ 이펙트 ' + LN[lvl]; document.getElementById('fx2-bgm').textContent = bgmOn ? '🎵 BGM 켬' : '🎵 BGM 끔'; };
-        document.getElementById('fx2-lv').onclick = () => { lvl = (lvl + 1) % 4; try { localStorage.setItem(KEY, String(lvl)); } catch (e) {} upd(); try { GameAudio.click(); } catch (e) {} if (lvl === 0) { P.forEach(o => { o.s.visible = false; FREE.push(o.s); }); P.length = 0; if (cmbEl) cmbEl.style.opacity = 0; } };
-        document.getElementById('fx2-bgm').onclick = () => { bgmOn = !bgmOn; try { localStorage.setItem(KEY + '_bgm', bgmOn ? '1' : '0'); } catch (e) {} upd(); if (bgmOn) bgmStart(); };
-        upd();
+        refreshRow = () => { document.getElementById('fx2-lv').textContent = '✨ 이펙트 ' + LN[lvl]; document.getElementById('fx2-bgm').textContent = bgmOn ? '🎵 BGM 켬' : '🎵 BGM 끔'; };
+        document.getElementById('fx2-lv').onclick = () => { lvl = (lvl + 1) % 4; try { localStorage.setItem(KEY, String(lvl)); } catch (e) {} refreshRow(); try { GameAudio.click(); } catch (e) {} if (lvl === 0) { P.forEach(o => { o.s.visible = false; FREE.push(o.s); }); P.length = 0; } };
+        document.getElementById('fx2-bgm').onclick = () => { bgmOn = !bgmOn; try { localStorage.setItem(KEY + '_bgm', bgmOn ? '1' : '0'); } catch (e) {} refreshRow(); if (bgmOn) bgmStart(); };
+        document.getElementById('fx2-set-btn').onclick = openSet;
+        refreshRow();
       }
 
       function tick(d, time) {
+        kb = 0; if (cmbDirty) comboDraw();
         if (cmbT > 0) { cmbT -= d; const el = cmbEl; if (el) { const b = el.querySelector('.bar'); if (b) b.style.transform = 'scaleX(' + Math.max(0, cmbT / 3.2).toFixed(2) + ')'; } if (cmbT <= 0) { cmb = 0; if (el) el.style.opacity = 0; } }
         if (lvl >= 1) updP(d); else if (P.length) { P.forEach(o => { o.s.visible = false; FREE.push(o.s); }); P.length = 0; }
         updEnv(d, time); updAura(time);
       }
-      function begin() { ui(); bgmStart(); cmb = 0; cmbT = 0; }
-      return { dt, tick, begin, onHit, onKill, skill, ult, summon, bossIntro, levelUp, supAura, supPulse, hitstop, get lvl() { return lvl; }, set lvl(v) { lvl = v; }, _bgm: () => bgm };
+      let remind = false;
+      function begin() {
+        ui(); bgmStart(); cmb = 0; cmbT = 0; applyCalm();
+        if (!remind) { remind = true; setTimeout(() => { try { if (state.level >= 5 && (!ST.bk || Date.now() - ST.bk > 14 * 86400000)) showToast('💾 ⚙️ 설정에서 저장 백업을 해두면 안전해요', 'text-sky-300'); } catch (e) {} }, 6000); }
+      }
+      return { dt, tick, begin, comboMul, flashK: () => (ST.calm ? 0.35 : 1), onHit, onKill, skill, ult, summon, bossIntro, levelUp, supAura, supPulse, hitstop, get lvl() { return lvl; }, set lvl(v) { lvl = v; }, _bgm: () => bgm };
     }());
 
     function beginGame(continueSave) {
