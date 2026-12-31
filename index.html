@@ -4112,7 +4112,7 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
     const ZMIN = 0.5, ZMAX = 2.0;
     const clampZ = z => Math.max(ZMIN, Math.min(ZMAX, z));
     const _free = new Map(); let _pinch0 = 0, _zoom0 = 1;
-    const isUiTarget = t => t && t.closest && t.closest('#auto-panel, #joystick-zone, .skill-btn, .dash-btn, #menu-dock, #modal-backdrop, #hud-top, #zoom-box, #title-screen');
+    const isUiTarget = t => t && t.closest && t.closest('#auto-panel, #joystick-zone, .skill-btn, .dash-btn, #menu-dock, #modal-backdrop, #hud-top, #zoom-box, #title-screen, #feat-layer, #fx2-set, #story-layer');
     document.addEventListener('touchstart', e => {
       for (const t of e.changedTouches) if (!isUiTarget(t.target)) _free.set(t.identifier, [t.clientX, t.clientY]);
       if (_free.size >= 2) { const a = [..._free.values()]; _pinch0 = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]) || 1; _zoom0 = camZoomT; }
@@ -5299,7 +5299,7 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
       let lvl = 2, bgmOn = true;
       try { const v = localStorage.getItem(KEY); if (v != null && v !== '') lvl = Math.max(0, Math.min(3, +v || 0)); } catch (e) {}
       try { const v = localStorage.getItem(KEY + '_bgm'); if (v != null) bgmOn = v === '1'; } catch (e) {}
-      const APP_VER = 'starreel-rpg-v8', APP_VER_LABEL = 'v8';
+      const APP_VER = 'starreel-rpg-v9', APP_VER_LABEL = 'v9';
       const LN = ['끔', '낮음', '보통', '최대'];
       const SKEY = KEY + '_set'; let ST = { bv: 80, sv: 80, calm: 0, bk: 0 };
       try { Object.assign(ST, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) {}
