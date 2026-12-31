@@ -4416,7 +4416,7 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
       const load = () => { try { const d = JSON.parse(localStorage.getItem(K) || 'null'); if (d) S = Object.assign({ frags: [], seen: {}, end: 0, end2: 0, reb: 0, titles: [] }, d); } catch (e) {} };
       const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} };
       const SPK = {
-        monk: { n: '무명 승려', ic: '🧘', c: '#fcd34d' },
+        monk: { n: '별빛 기사', ic: '🧚', c: '#fcd34d' },
         lumi: { n: '별빛 정령 루미', ic: '✨', c: '#67e8f9' },
         lord: { n: '정지의 군주 녹턴', ic: '🌑', c: '#c084fc' },
         narr: { n: '', ic: '', c: '#cbd5e1' }
@@ -4454,7 +4454,7 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
         { t: '고요한 설원', f: '고요의 조각', sum: '눈이 소리를 삼키는 설원. 군주의 영역이 가까워졌음을 느꼈다.',
           intro: [['narr', '눈이 소리를 삼킨다. 숨소리조차 멀게 들린다.'], ['monk', '군주의 영역이 가깝다.'], ['lumi', '조금만 더요… 이제 별조각이 일곱 개나 모였어요!']],
           bi: '조용히… 조용히 하라… 소란은 군주께서 싫어하신다…', bd: '고요가… 부서졌다… 이제야 숨이 쉬어지는군.' },
-        { t: '뿌리 깊은 어둠', f: '뿌리의 조각', sum: '세 번째 해의 봄. 별조각을 모을수록 승려의 빛은 무거워졌다.',
+        { t: '뿌리 깊은 어둠', f: '뿌리의 조각', sum: '세 번째 해의 봄. 별조각을 모을수록 기사의 빛은 무거워졌다.',
           intro: [['lord', '별조각을 모을수록 네 빛도 무거워진다. 언제까지 짊어질 수 있겠느냐.'], ['monk', '무겁기에 놓지 않는 것이다.'], ['lumi', '괜찮아요. 저도, 동료들도 함께 짊어질게요.']],
           bi: '뿌리는 깊다… 어둠은 더 깊다…!', bd: '뿌리가 풀렸다… 빛이 스민다.' },
         { t: '태양의 시험', f: '태양의 조각', sum: '태양의 시험을 통과했다. 동료들의 힘이 하나로 모였다.',
@@ -4511,7 +4511,7 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
           intro: [['narr', '가장 어두운 시간. 새벽이 오기 직전의 고요.'], ['lord', '나는… 옳았나. 아니면 두려웠을 뿐인가.'], ['monk', '두려움은 부끄러운 게 아니다. 외면하는 게 부끄러운 것이다.']],
           bi: '대답하지 마라… 대답을 들으면 나는 사라진다…', bd: '사라지는 게 아니다… 이제 돌아가는 것이군.' },
         { t: '별빛의 계승자', f: '녹턴의 별', sum: '마지막 싸움. 녹턴은 별이 되어 릴의 중심에서 영원히 빛나기로 했다.',
-          intro: [['narr', '성의 가장 높은 곳. 릴의 중심 앞에 선 녹턴이 승려를 바라본다.'], ['lord', '여기까지 왔구나. 마지막으로, 내 전부를 걸고 시험하겠다.'], ['monk', '받겠다. 그리고 반드시 돌려주겠다. 너의 별빛을.']],
+          intro: [['narr', '성의 가장 높은 곳. 릴의 중심 앞에 선 녹턴이 기사를 바라본다.'], ['lord', '여기까지 왔구나. 마지막으로, 내 전부를 걸고 시험하겠다.'], ['monk', '받겠다. 그리고 반드시 돌려주겠다. 너의 별빛을.']],
           bi: '이것이 마지막이다! 내 전부를 보아라!', bd: '…고맙다. 이제 세라를 만나러 가도 되겠구나.' }
       ];
       const ENDING2 = [
@@ -4529,7 +4529,7 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
         ['lumi', '또 만났네요, 여행자님! 이번에도 열두 별조각 이야기부터 시작해요.'],
         ['monk', '이번에는 처음부터 알고 간다. 한결 가볍겠군.']
       ];
-      const ENDLESS = ['릴은 돌고 있지만, 새로 떨어진 별조각이 또 수호자를 홀리고 있다.', '군주의 그림자가 다시 길어진다. 시련은 끝나지 않는다.', '더 멀리, 더 높이. 승려의 발걸음은 멈추지 않는다.'];
+      const ENDLESS = ['릴은 돌고 있지만, 새로 떨어진 별조각이 또 수호자를 홀리고 있다.', '군주의 그림자가 다시 길어진다. 시련은 끝나지 않는다.', '더 멀리, 더 높이. 기사의 발걸음은 멈추지 않는다.'];
       const SEAS = ['spring', 'summer', 'autumn', 'winter'];
       const ELORE = { fire: '불꽃의 별조각에 이끌려', water: '물결의 별조각에 이끌려', thunder: '번개의 별조각에 이끌려', earth: '대지의 별조각에 이끌려', wind: '바람의 별조각에 이끌려', ice: '얼음의 별조각에 이끌려', light: '빛의 별조각에 이끌려', dark: '어둠의 별조각에 이끌려' };
       const RLORE = { mecha: '비전의 문헌을 파던 학자가', divine: '신전에서 기도하던 이가', beast: '숲과 짐승의 목소리를 따르던 이가' };
@@ -4590,7 +4590,7 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
       function pic(k) {
         const el = $('story-pic'); const sp = SPK[k];
         el.innerHTML = '';
-        if (k === 'monk') { try { const p = heroPortrait(51); if (p) { el.innerHTML = '<img src="' + p + '">'; return; } } catch (e) {} }
+        if (k === 'monk') { try { const p = heroPortrait(127); if (p) { el.innerHTML = '<img src="' + p + '">'; return; } } catch (e) {} }
         el.textContent = sp.ic;
       }
       function typeLine() {
@@ -4710,7 +4710,7 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
         ids.forEach(id => {
           const x = HERO_DB.find(y => y.id === id); let p = ''; try { p = heroPortrait(x.img); } catch (e) {}
           const r = (RACES.find(q => q.id === x.race) || {}).name || '';
-          h += '<div class="jr-hero">' + (p ? '<img src="' + p + '">' : '<div style="width:38px;font-size:24px">🧙</div>') + '<div><b>' + x.name + '</b> <span style="color:#94a3b8">' + r + ' · ' + x.archName + '</span><br>' + (RLORE[x.race] || '여행길에서 만난 이가') + ' ' + (ELORE[x.elem] || '별빛에 이끌려') + ' 승려의 곁에 섰다. 주특기는 「' + x.skillName + '」.</div></div>';
+          h += '<div class="jr-hero">' + (p ? '<img src="' + p + '">' : '<div style="width:38px;font-size:24px">🧙</div>') + '<div><b>' + x.name + '</b> <span style="color:#94a3b8">' + r + ' · ' + x.archName + '</span><br>' + (RLORE[x.race] || '여행길에서 만난 이가') + ' ' + (ELORE[x.elem] || '별빛에 이끌려') + ' 기사의 곁에 섰다. 주특기는 「' + x.skillName + '」.</div></div>';
         });
         if (!ids.length) h += '<div style="color:#94a3b8;font-size:12px">아직 동료가 없습니다. ✨소환으로 동료를 불러 보세요.</div>';
         h += '</div>';
@@ -5299,6 +5299,7 @@ function drawHeroKit(i,h,T,ph,rc,sk,sw,mv){
       let lvl = 2, bgmOn = true;
       try { const v = localStorage.getItem(KEY); if (v != null && v !== '') lvl = Math.max(0, Math.min(3, +v || 0)); } catch (e) {}
       try { const v = localStorage.getItem(KEY + '_bgm'); if (v != null) bgmOn = v === '1'; } catch (e) {}
+      const APP_VER = 'starreel-rpg-v8', APP_VER_LABEL = 'v8';
       const LN = ['끔', '낮음', '보통', '최대'];
       const SKEY = KEY + '_set'; let ST = { bv: 80, sv: 80, calm: 0, bk: 0 };
       try { Object.assign(ST, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) {}
@@ -5385,6 +5386,12 @@ body.fx2-calm .fx2-cut-lines{display:none}
 #fx2-set .msg.err{color:#fda4af}
 #fx2-set .sm{font-size:11px;color:#94a3b8}
 #fx2-row{display:flex;gap:6px;align-items:center;pointer-events:auto;position:relative;z-index:3}
+#menu-dock{width:min(98vw,420px)!important;gap:3px!important;padding:4px!important;justify-content:center!important;opacity:.95!important;bottom:max(4px,env(safe-area-inset-bottom))!important}
+#menu-dock .dock-btn{flex:1 1 0!important;min-width:0!important;flex-direction:column!important;gap:1px!important;padding:5px 1px!important;line-height:1.1;overflow:hidden;white-space:nowrap}
+#menu-dock .dock-btn span:first-child{font-size:17px!important;line-height:1}
+#menu-dock .dock-btn span:last-child{font-size:9.5px!important;letter-spacing:-.05em}
+#joystick-zone{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
+#skill-cluster{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
 #fx2-row button{pointer-events:auto;touch-action:manipulation;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(15,23,42,.8);border:1px solid rgba(148,163,184,.45);color:#e2e8f0;white-space:nowrap}
 #fx2-row button:active{transform:scale(.95)}
 `;
@@ -5620,6 +5627,30 @@ body.fx2-calm .fx2-cut-lines{display:none}
         roar();
       }
 
+      /* ---------- 주인공 기본 공격: 금빛 검기 ---------- */
+      let WG = null;
+      function sword(p, target, crit) {
+        if (!p || !p.mesh || p.wave) return;
+        if (!WG) { WG = [new THREE.RingGeometry(0.26, 0.66, 16, 1, -1.05, 2.1), new THREE.RingGeometry(0.34, 0.5, 16, 1, -0.9, 1.8)]; WG.forEach(g => { g.userData.shared = true; }); }
+        const col = crit ? 0xfff1a8 : 0xfde047;
+        const mk = (g, c, o) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); m.rotation.x = -Math.PI / 2; return m; };
+        const grp = new THREE.Group(); const a = mk(WG[0], col, 0.9), b = mk(WG[1], 0xffffff, 0.95); b.position.y = 0.01; grp.add(a); grp.add(b);
+        const k = crit ? 1.6 : 1.15; grp.scale.set(k, k, k); grp.position.set(p.x, 1.15, p.z);
+        try { removeObj(p.mesh); } catch (e) {}
+        scene.add(grp); p.mesh = grp; p.wave = 1; p.tr = 0;
+        try { FX4.glowOn(grp, col, crit ? 2.6 : 1.6); } catch (e) {}
+        waveStep(p, 0);
+      }
+      function waveStep(p, d) {
+        if (!p.wave || !p.target) return;
+        p.mesh.rotation.y = Math.atan2(-(p.target.z - p.z), p.target.x - p.x);
+        if (lvl >= 1 && d > 0) { p.tr -= d; if (p.tr <= 0) { p.tr = 0.045 / Math.max(0.5, Q()); const s = sprite(0xfde047, p.x, 1.15, p.z, 0.5, 0.5); emit({ s, vx: 0, vy: 0.2, vz: 0, g: 0, life: 0.28, sz: 0.5, fade: 1.5 }); } }
+      }
+      function waveHit(p) {
+        if (lvl < 1 || !p.target) return; const t = p.target;
+        burst(t.x, 1.1, t.z, 0xfde047, 6, 5, 0.3, 0.4, 1.5, 8); spawnShockwaveSafe(t.x, t.z, 1.8, 0xfde047);
+      }
+
       /* ---------- 레벨업 / 서포터 ---------- */
       function levelUp() {
         if (lvl < 1) return; const p = state.player;
@@ -5824,6 +5855,8 @@ body.fx2-calm .fx2-cut-lines{display:none}
 <h4>🔊 소리</h4>
 <div class="row"><label>🎵 배경음</label><button id="s-bgm"></button><input type="range" id="s-bv" min="0" max="100"></div>
 <div class="row"><label>🔔 효과음</label><span class="sm" id="s-svn" style="width:40px"></span><input type="range" id="s-sv" min="0" max="100"></div>
+<h4>🔄 버전 / 업데이트</h4>
+<div class="row"><span class="sm" id="s-ver" style="flex:1"></span><button id="s-upd">업데이트 확인</button></div>
 <h4>💾 저장 백업</h4>
 <div class="sm" id="s-bk"></div>
 <div class="row"><button id="s-copy">코드 복사</button><button id="s-file">파일로 저장</button></div>
@@ -5857,6 +5890,21 @@ body.fx2-calm .fx2-cut-lines{display:none}
             restoreCode($('s-ta').value); msg('✅ 복원 완료! 게임을 다시 불러옵니다…');
           } catch (e) { msg('❌ ' + e.message, true); }
         };
+        $('s-ver').textContent = '현재 버전: ' + APP_VER_LABEL;
+        $('s-upd').onclick = async () => {
+          const btn = $('s-upd'); btn.disabled = true; msg('새 버전을 확인하는 중…');
+          try {
+            const r = await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }); const t = await r.text();
+            const m = /VERSION\s*=\s*['"]([^'"]+)['"]/.exec(t); const latest = m && m[1];
+            if (!latest) throw new Error('버전 정보를 읽지 못했어요');
+            if (latest === APP_VER) { msg('✅ 이미 최신 버전이에요 (' + APP_VER_LABEL + ')'); btn.disabled = false; return; }
+            msg('🔄 새 버전(' + latest.replace('starreel-rpg-', '') + ')을 받는 중… 잠시 후 다시 시작합니다');
+            try { if (typeof saveGame === 'function' && state.started) saveGame(); } catch (e) {}
+            try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (e) {}
+            try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(g => g.unregister())); } catch (e) {}
+            setTimeout(() => location.reload(), 600);
+          } catch (e) { msg('❌ 확인 실패: ' + (e.message || e) + ' (인터넷 연결을 확인하세요)', true); btn.disabled = false; }
+        };
         paint();
       }
 
@@ -5885,7 +5933,7 @@ body.fx2-calm .fx2-cut-lines{display:none}
         ui(); bgmStart(); cmb = 0; cmbT = 0; applyCalm();
         if (!remind) { remind = true; setTimeout(() => { try { if (state.level >= 5 && (!ST.bk || Date.now() - ST.bk > 14 * 86400000)) showToast('💾 ⚙️ 설정에서 저장 백업을 해두면 안전해요', 'text-sky-300'); } catch (e) {} }, 6000); }
       }
-      return { dt, tick, begin, comboMul, flashK: () => (ST.calm ? 0.35 : 1), onHit, onKill, skill, ult, summon, bossIntro, levelUp, supAura, supPulse, hitstop, get lvl() { return lvl; }, set lvl(v) { lvl = v; }, _bgm: () => bgm };
+      return { dt, tick, begin, comboMul, sword, waveStep, waveHit, flashK: () => (ST.calm ? 0.35 : 1), onHit, onKill, skill, ult, summon, bossIntro, levelUp, supAura, supPulse, hitstop, get lvl() { return lvl; }, set lvl(v) { lvl = v; }, _bgm: () => bgm };
     }());
 
     function beginGame(continueSave) {
@@ -6066,6 +6114,7 @@ body.fx2-calm .fx2-cut-lines{display:none}
         state.player.atkCd = 1 / (st.aspd * zoneAspdMult);
         const isCrit = Math.random() < st.crit;
         spawnProjectile(state.player.x, state.player.z, target, st.atk * (isCrit ? 1.8 : 1), isCrit ? 0xfbbf24 : 0x38bdf8, isCrit);
+        try { FX2.sword(state.projectiles[state.projectiles.length - 1], target, isCrit); } catch (e) {}
         triggerAtk(playerMesh, target.x, target.z);
         spawnSlash(state.player.x, state.player.z, target.x, target.z, isCrit ? 1.5 : 1.1, isCrit ? 0xfde047 : 0x7dd3fc);
         GameAudio.attack();
@@ -6217,11 +6266,13 @@ body.fx2-calm .fx2-cut-lines{display:none}
         const d = Math.hypot(dx, dz) || 1;
         if (d < 0.72) {
           _src = p.elem; damageEnemy(p.target, p.dmg, p.isCrit); _src = null;
+          try { if (p.wave) FX2.waveHit(p); } catch (e) {}
           removeObj(p.mesh); state.projectiles.splice(i, 1);
         } else {
           p.x += (dx / d) * p.speed * dt;
           p.z += (dz / d) * p.speed * dt;
           p.mesh.position.set(p.x, 1.15, p.z);
+          try { if (p.wave) FX2.waveStep(p, dt); } catch (e) {}
         }
       }
 
